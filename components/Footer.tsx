@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import CookieSettingsLink from "./CookieSettingsLink";
 
 export default function Footer() {
@@ -13,8 +14,8 @@ export default function Footer() {
         </div>
         <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-white/55">
           <a href="#leistungen" className="hover:text-[#D4AF37]">Leistungen</a>
-          <a href="#warum" className="hover:text-[#D4AF37]">Warum wir</a>
-          <a href="#ueber-uns" className="hover:text-[#D4AF37]">Über uns</a>
+          <a href="#hausverwaltungen" className="hover:text-[#D4AF37]">Warum wir</a>
+          <Link href="/#ueber-uns" className="hover:text-[#D4AF37]">Über uns</Link>
           <a href="#kontakt" className="hover:text-[#D4AF37]">Kontakt</a>
         </div>
       </div>

@@ -73,7 +73,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="de-AT" className={`${display.variable} ${sans.variable}`}>
       <body>
         {children}
-        <AnalyticsConsent />
+        {process.env.VERCEL_ENV !== "preview" && <AnalyticsConsent />}
         <CookieBanner />
       </body>
     </html>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { CONSENT_EVENT, CONSENT_KEY } from "./AnalyticsConsent";
 
 export const COOKIE_SETTINGS_EVENT = "reinlux-open-cookie-settings";
@@ -25,12 +25,25 @@ function clearAnalyticsCookies() {
   });
 }
 
+function subscribeToConsent(notify: () => void) {
+  window.addEventListener(CONSENT_EVENT, notify);
+  window.addEventListener("storage", notify);
+  return () => {
+    window.removeEventListener(CONSENT_EVENT, notify);
+    window.removeEventListener("storage", notify);
+  };
+}
+
 export default function CookieBanner() {
-  const [visible, setVisible] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const needsChoice = useSyncExternalStore(
+    subscribeToConsent,
+    () => localStorage.getItem(CONSENT_KEY) === null,
+    () => false,
+  );
 
   useEffect(() => {
-    setVisible(localStorage.getItem(CONSENT_KEY) === null);
-    const openSettings = () => setVisible(true);
+    const openSettings = () => setSettingsOpen(true);
     window.addEventListener(COOKIE_SETTINGS_EVENT, openSettings);
     return () => window.removeEventListener(COOKIE_SETTINGS_EVENT, openSettings);
   }, []);
@@ -39,14 +52,14 @@ export default function CookieBanner() {
     const previous = localStorage.getItem(CONSENT_KEY);
     localStorage.setItem(CONSENT_KEY, value);
     window.dispatchEvent(new Event(CONSENT_EVENT));
-    setVisible(false);
+    setSettingsOpen(false);
     if (value === "rejected" && previous === "accepted") {
       clearAnalyticsCookies();
       window.location.reload();
     }
   }
 
-  if (!visible) return null;
+  if (!settingsOpen && !needsChoice) return null;
 
   return (
     <section
