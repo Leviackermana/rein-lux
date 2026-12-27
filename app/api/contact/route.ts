@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { serviceList, validateQuote } from "@/components/quote";
 
 export const runtime = "nodejs";
 
@@ -34,23 +35,40 @@ export async function POST(request: Request) {
     const email = oneLine(body.email, 254).toLowerCase();
     const phone = oneLine(body.phone, 30);
     const message = clean(body.message, 3000);
-    const privacy = body.privacy === "on" || body.privacy === true || body.privacy === "true";
+    const buildings = oneLine(body.buildings, 4);
+    const address = oneLine(body.address, 240);
+    const frequency = oneLine(body.frequency, 60);
+    const services = serviceList(body.services);
     const honeypot = clean(body.website, 200);
     const startedAt = Number(body.startedAt || 0);
 
     if (honeypot) return NextResponse.json({ ok: true });
-    if (!startedAt || Date.now() - startedAt < 1800 || Date.now() - startedAt > 1000 * 60 * 60 * 12) {
+    if (!Number.isFinite(startedAt) || !startedAt || Date.now() - startedAt < 1800 || Date.now() - startedAt > 1000 * 60 * 60 * 12) {
       return NextResponse.json({ error: "Ungültige Anfrage." }, { status: 400 });
     }
 
-    const fieldErrors: Record<string, string> = {};
-    if (name.length < 2) fieldErrors.name = "Bitte geben Sie Ihren Namen ein.";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fieldErrors.email = "Bitte geben Sie eine gültige E-Mail-Adresse ein.";
-    if (phone && !/^[+()\d\s/-]{6,30}$/.test(phone)) fieldErrors.phone = "Bitte prüfen Sie die Telefonnummer.";
-    if (message.length < 10) fieldErrors.message = "Bitte beschreiben Sie Ihre Anfrage mit mindestens 10 Zeichen.";
-    if (!privacy) fieldErrors.privacy = "Bitte bestätigen Sie die Datenschutzhinweise.";
+    const fieldErrors = validateQuote({ ...body, name, email, phone, message });
     if (Object.keys(fieldErrors).length > 0) {
       return NextResponse.json({ error: "Bitte prüfen Sie Ihre Angaben.", fieldErrors }, { status: 400 });
+    }
+
+    const text = [
+      "Name: " + name,
+      "E-Mail: " + email,
+      "Telefon: " + (phone || "–"),
+      "",
+      "Leistungen: " + (services.join(", ") || "Allgemeine Anfrage"),
+      "Anzahl der Gebäude: " + (buildings || "Offen"),
+      "Objektadresse: " + (address || "Offen"),
+      "Einsatzhäufigkeit: " + (frequency || "Nach Vereinbarung"),
+      "",
+      "Nachricht:",
+      message || "–",
+    ].join("\n");
+
+    // Preview deployments and local builds validate the same payload without contacting Resend.
+    if (process.env.VERCEL_ENV !== "production") {
+      return NextResponse.json({ ok: true, preview: text }, { headers: { "Cache-Control": "no-store" } });
     }
 
     const ip = getClientIp(request);
@@ -78,7 +96,7 @@ export async function POST(request: Request) {
       to,
       replyTo: email,
       subject: `Neue Website-Anfrage von ${name}`,
-      text: `Name: ${name}\nE-Mail: ${email}\nTelefon: ${phone || "–"}\n\nNachricht:\n${message}`,
+      text,
     });
 
     if (error) {
