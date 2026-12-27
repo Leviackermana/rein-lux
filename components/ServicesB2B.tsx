@@ -274,13 +274,13 @@ export default function ServicesB2B() {
           </div>
           <div className={styles.media}>
             <Image className={styles.still} src={"/leistungen/" + poster + ".webp"}
-              alt="" width={960} height={768} unoptimized loading="lazy" />
+              alt="" width={1600} height={1280} unoptimized loading="lazy" />
             {scroll && (
               <video ref={film} muted playsInline aria-hidden="true" preload="none" className={styles.video}
                 onLoadedData={event => event.currentTarget.dataset.ready = "true"}
                 onError={() => setUnavailable(true)} />
             )}
-            {scroll && <canvas className={styles.zoom} ref={zoom} width="960" height="768" aria-hidden="true" />}
+            {scroll && <canvas className={styles.zoom} ref={zoom} width="1600" height="1280" aria-hidden="true" />}
             {map && <div className={styles.places} aria-label="Bereiche am Gebäude" role="group">
               {services.map(({area, name, spot, icon: Icon}, i) =>
                 <button key={area} type="button" aria-label={area + " – " + name} className={styles.spot}

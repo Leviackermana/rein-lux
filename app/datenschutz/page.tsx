@@ -1,4 +1,3 @@
-import CookieBanner from "@/components/CookieBanner";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -20,6 +19,5 @@ export default function Datenschutz() {
       </div>
       <p className="mt-12"><Link href="/impressum" className="text-[#D4AF37] underline">Impressum</Link></p>
     </div>
-    <CookieBanner />
   </main>;
 }

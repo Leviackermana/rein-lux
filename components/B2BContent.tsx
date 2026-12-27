@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, ClipboardCheck, FileText, MapPin } from "lucide-react";
-import CookieBanner from "./CookieBanner";
 import { PilotLink } from "./OfferSelection";
 
 export function B2BHero({ management = false }: { management?: boolean }) {
@@ -31,7 +30,6 @@ export function B2BHero({ management = false }: { management?: boolean }) {
           <span><strong>30+</strong> betreute Objekte</span>
         </div>}
       </div>
-      <CookieBanner />
     </section>
   );
 }

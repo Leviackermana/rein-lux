@@ -22,7 +22,7 @@
   position: sticky;
   top: var(--offset);
   height: calc(100svh - var(--offset));
-  padding-block: 0;
+  padding-block: 0 var(--consent-space, 0px);
 }
 .layout {
   width: min(1280px, calc(100% - 5rem));
@@ -84,7 +84,7 @@
   justify-self: center;
   overflow: hidden;
 }
-.root[data-mode="scroll"] .media { max-width: calc((100svh - 268px) * 1.25); }
+.root[data-mode="scroll"] .media { max-width: calc((100svh - 268px - var(--consent-space, 0px)) * 1.25); }
 .still, .video, .zoom {
   position: absolute;
   inset: 0;

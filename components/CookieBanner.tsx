@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { CONSENT_EVENT, CONSENT_KEY } from "./AnalyticsConsent";
+import { CONSENT_EVENT, getConsent, setConsent } from "./AnalyticsConsent";
 
 export const COOKIE_SETTINGS_EVENT = "reinlux-open-cookie-settings";
 const GA_COOKIE_PATTERN = /^_ga(?:_|$)/;
@@ -38,7 +38,7 @@ export default function CookieBanner() {
   const dialog = useRef<HTMLDialogElement>(null);
   const needsChoice = useSyncExternalStore(
     subscribeToConsent,
-    () => localStorage.getItem(CONSENT_KEY) === null,
+    () => getConsent() === null,
     () => false,
   );
 
@@ -49,9 +49,8 @@ export default function CookieBanner() {
   }, []);
 
   function save(value: "accepted" | "rejected") {
-    const previous = localStorage.getItem(CONSENT_KEY);
-    localStorage.setItem(CONSENT_KEY, value);
-    window.dispatchEvent(new Event(CONSENT_EVENT));
+    const previous = getConsent();
+    setConsent(value);
     dialog.current?.close();
     if (value === "rejected" && previous === "accepted") {
       clearAnalyticsCookies();
@@ -63,7 +62,7 @@ export default function CookieBanner() {
     <div className="consent-content">
       <div>
         <h2>Datenschutz &amp; Cookies</h2>
-        <p>Mit Ihrer Zustimmung nutzen wir Google Analytics zur Verbesserung unserer Website. Sie können Ihre Wahl jederzeit ändern. <a href="/datenschutz">Datenschutz</a></p>
+        <p>Wir nutzen Cookies für Google Analytics nur mit Ihrer Zustimmung. <a href="/datenschutz">Datenschutz</a></p>
       </div>
       <div className="consent-actions">
         <button type="button" onClick={() => save("rejected")}>Ablehnen</button>
@@ -75,10 +74,11 @@ export default function CookieBanner() {
   return (
     <>
       {needsChoice && <div role="region" aria-label="Cookie-Einstellungen" className="consent-bar">
-        <div className="section-shell">{content}</div>
+        {content}
       </div>}
       <dialog ref={dialog} aria-label="Cookie-Einstellungen" className="consent-dialog">
         {content}
+        <p>Die Nutzungsanalyse hilft uns, die Website zu verbessern. Sie können Ihre Wahl jederzeit über die Cookie-Einstellungen ändern.</p>
         <form method="dialog"><button>Schließen</button></form>
       </dialog>
     </>
