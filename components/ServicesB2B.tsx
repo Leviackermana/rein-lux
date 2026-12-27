@@ -9,11 +9,11 @@ import styles from "./ServicesB2B.module.css";
 // on the action, not the transition between two parts of the property.
 const services = [
   {
-    name: "Hausbetreuung", key: "hausbetreuung", icon: Building2, start: 0, focus: 2.45,
+    name: "Hausbetreuung", key: "hausbetreuung", icon: Building2, start: 0, focus: 1.96,
     text: "Wir reinigen Eingänge, Stiegenhäuser und Gemeinschaftsflächen nach dem vereinbarten Plan und kontrollieren das Ergebnis.",
   },
   {
-    name: "Entrümpelung", key: "entruempelung", icon: PackageOpen, start: 4.1, focus: 5.85,
+    name: "Entrümpelung", key: "entruempelung", icon: PackageOpen, start: 3.32, focus: 5.85,
     text: "Sie legen fest, was entfernt werden soll. Wir räumen Keller und Gemeinschaftsflächen, damit sie wieder nutzbar sind.",
   },
   {
@@ -21,7 +21,7 @@ const services = [
     text: "Wir mähen den Rasen und pflegen die Grünflächen rund ums Haus. Welche Flächen dazugehören, vereinbaren wir vor Ort.",
   },
   {
-    name: "Winterdienst", key: "winterdienst", icon: Snowflake, start: 12.5, focus: 15.18,
+    name: "Winterdienst", key: "winterdienst", icon: Snowflake, start: 12.5, focus: 15.84,
     text: "Bei Schnee und Glätte räumen und streuen wir die vereinbarten Wege und Zugänge Ihrer Liegenschaft.",
   },
 ];
