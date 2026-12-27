@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { CONSENT_EVENT, CONSENT_KEY } from "./AnalyticsConsent";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { CONSENT_EVENT, getConsent, setConsent } from "./AnalyticsConsent";
 
 export const COOKIE_SETTINGS_EVENT = "reinlux-open-cookie-settings";
 const GA_COOKIE_PATTERN = /^_ga(?:_|$)/;
@@ -25,48 +25,62 @@ function clearAnalyticsCookies() {
   });
 }
 
+function subscribeToConsent(notify: () => void) {
+  window.addEventListener(CONSENT_EVENT, notify);
+  window.addEventListener("storage", notify);
+  return () => {
+    window.removeEventListener(CONSENT_EVENT, notify);
+    window.removeEventListener("storage", notify);
+  };
+}
+
 export default function CookieBanner() {
-  const [visible, setVisible] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const needsChoice = useSyncExternalStore(
+    subscribeToConsent,
+    () => getConsent() === null,
+    () => false,
+  );
 
   useEffect(() => {
-    setVisible(localStorage.getItem(CONSENT_KEY) === null);
-    const openSettings = () => setVisible(true);
+    const openSettings = () => dialog.current?.showModal();
     window.addEventListener(COOKIE_SETTINGS_EVENT, openSettings);
     return () => window.removeEventListener(COOKIE_SETTINGS_EVENT, openSettings);
   }, []);
 
   function save(value: "accepted" | "rejected") {
-    const previous = localStorage.getItem(CONSENT_KEY);
-    localStorage.setItem(CONSENT_KEY, value);
-    window.dispatchEvent(new Event(CONSENT_EVENT));
-    setVisible(false);
+    const previous = getConsent();
+    setConsent(value);
+    dialog.current?.close();
     if (value === "rejected" && previous === "accepted") {
       clearAnalyticsCookies();
       window.location.reload();
     }
   }
 
-  if (!visible) return null;
+  const content = (
+    <div className="consent-content">
+      <div>
+        <h2>Datenschutz &amp; Cookies</h2>
+        <p>Wir nutzen Cookies für Google Analytics nur mit Ihrer Zustimmung. <a href="/datenschutz">Datenschutz</a></p>
+      </div>
+      <div className="consent-actions">
+        <button type="button" onClick={() => save("rejected")}>Ablehnen</button>
+        <button type="button" onClick={() => save("accepted")}>Akzeptieren</button>
+      </div>
+    </div>
+  );
 
   return (
-    <section
-      aria-label="Cookie-Einstellungen"
-      role="region"
-      className="fixed inset-x-3 bottom-3 z-[9999] mx-auto max-w-[440px] rounded-xl border border-[#8C7853] bg-[#141414] p-4 text-white shadow-[0_8px_30px_rgba(0,0,0,.45)] sm:p-5"
-    >
-      <h2 className="text-sm font-semibold">Datenschutz &amp; Cookies</h2>
-      <p className="mt-2 text-xs leading-relaxed text-white/80">
-        Wir verwenden Google Analytics nur mit Ihrer Einwilligung, um unsere Website zu verbessern.
-        Ihre Entscheidung können Sie jederzeit über den Footer ändern.
-      </p>
-      <div className="mt-4 grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => save("rejected")} className="min-h-11 rounded-md border border-white/60 px-2 text-sm text-white hover:border-white">
-          Ablehnen
-        </button>
-        <button type="button" onClick={() => save("accepted")} className="min-h-11 rounded-md bg-[#D4AF37] px-2 text-sm font-semibold text-black hover:bg-[#e6c95f]">
-          Akzeptieren
-        </button>
-      </div>
-    </section>
+    <>
+      {needsChoice && <div role="region" aria-label="Cookie-Einstellungen" className="consent-bar">
+        {content}
+      </div>}
+      <dialog ref={dialog} aria-label="Cookie-Einstellungen" className="consent-dialog">
+        {content}
+        <p>Die Nutzungsanalyse hilft uns, die Website zu verbessern. Sie können Ihre Wahl jederzeit über die Cookie-Einstellungen ändern.</p>
+        <form method="dialog"><button>Schließen</button></form>
+      </dialog>
+    </>
   );
 }

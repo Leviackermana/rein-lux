@@ -1,75 +1,131 @@
 import Image from "next/image";
-import { AlertCircle, ArrowRight, CheckCircle2, ClipboardCheck, Clock3, FileCheck2, MessageSquareWarning, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, ClipboardCheck, FileText, MapPin } from "lucide-react";
+import { PilotLink } from "./OfferSelection";
 
-const serviceSystem = [
-  ["01", "Leistung", "Vereinbarte Arbeiten werden nach dem definierten Leistungsumfang durchgeführt."],
-  ["02", "Kontrolle", "Die Ausführung wird kontrolliert, damit Abweichungen möglichst vor einer Beschwerde erkannt werden."],
-  ["03", "Servicefall", "Rückmeldungen und Reklamationen erhalten eine klare Zuständigkeit statt unnötiger Weiterleitungen."],
-  ["04", "Erledigung", "Notwendige Nachbesserungen werden organisiert und bis zur Erledigung verfolgt."],
-  ["05", "Reporting", "Dokumentation und Reporting werden je nach Liegenschaft und vereinbartem Leistungsumfang eingesetzt und schrittweise erweitert."],
-] as const;
-
-const services = [
-  ["Hausbetreuung", "Regelmäßige Betreuung gemeinschaftlich genutzter Bereiche nach klar vereinbartem Leistungsumfang."],
-  ["Entrümpelung", "Räumung und Entrümpelung von Kellern, Allgemeinflächen und anderen vereinbarten Bereichen."],
-  ["Winterdienst", "Betreuung vereinbarter Flächen bei Schnee und Glätte entsprechend dem definierten Leistungsumfang."],
-  ["Gartenpflege", "Regelmäßige Pflege definierter Außenbereiche und Grünflächen rund um die Liegenschaft."],
-] as const;
-
-const promises = [
-  ["Ein Ansprechpartner", "Klare Kommunikation für die laufende Betreuung."],
-  ["Definierter Leistungsumfang", "Vor Beginn wird festgelegt, was am Objekt regelmäßig durchgeführt wird."],
-  ["Kontrolle statt Hoffnung", "Die Ausführung soll nicht erst durch die nächste Mieterbeschwerde überprüft werden."],
-  ["Reklamationen werden verfolgt", "Ein Servicefall endet für uns nicht mit der Weiterleitung einer Nachricht."],
-  ["Nachbesserungen werden organisiert", "Berechtigte Beanstandungen werden innerhalb des vereinbarten Rahmens bearbeitet."],
-  ["Auffälligkeiten werden gemeldet", "Definierte sichtbare Probleme können weitergegeben werden – ohne eine technische Objektprüfung zu ersetzen."],
-] as const;
-
-export function B2BHero({ detailed = false }: { detailed?: boolean }) {
-  return <section id="home" className="relative min-h-[760px] overflow-hidden pt-16 md:min-h-[820px] md:pt-20">
-    <Image src="/images/hero-entrance.webp" alt="Gepflegter Eingangsbereich einer betreuten Liegenschaft" fill priority fetchPriority="high" sizes="100vw" className="object-cover object-center md:object-[65%_center]" />
-    <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(6,6,6,.97)_0%,rgba(6,6,6,.86)_42%,rgba(6,6,6,.38)_72%,rgba(6,6,6,.3)_100%)]" />
-    <div className="section-shell relative flex min-h-[700px] items-center py-16 md:min-h-[740px]">
-      <div className="max-w-[760px]">
-        <div className="eyebrow">Für Hausverwaltungen · Wien · Niederösterreich · Burgenland</div>
-        <h1 className="font-display mt-5 text-[clamp(3.25rem,7vw,6.7rem)] font-semibold leading-[.88] tracking-[-.035em]">{detailed ? <>Weniger Dienstleister verwalten.<br/><span className="gold-text">Mehr Zeit für Ihre Arbeit.</span></> : <>Hausbetreuung, die Sie <span className="gold-text">nicht verwalten müssen.</span></>}</h1>
-        <p className="mt-7 max-w-2xl text-base leading-7 text-white/72 md:text-lg md:leading-8">REIN LUX übernimmt nicht nur vereinbarte Leistungen am Objekt. Unser Ziel ist, den laufenden Verwaltungsaufwand rund um Reinigung und Hausbetreuung zu reduzieren: weniger Rückfragen, weniger Nachtelefonieren, klare Zuständigkeiten und kontrollierte Ausführung.</p>
-        <p className="mt-4 text-lg font-semibold text-white">Ihre Mitarbeiter sollen unsere Arbeit nicht verwalten müssen.</p>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <a href="#kontakt" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#D4AF37] px-7 py-4 font-semibold text-black hover:bg-[#e6c95f]">Problemobjekt besprechen <ArrowRight size={18} aria-hidden="true"/></a>
-          <a href="#pilot" className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/20 bg-black/25 px-7 py-4 font-semibold text-white hover:border-[#D4AF37]/50">Problemobjekt-Pilot kennenlernen</a>
-        </div>
-        <p className="mt-6 text-sm text-white/55">15+ Jahre Branchenerfahrung · 30+ betreute Objekte · Persönliche Ansprechpartner</p>
+export function B2BHero({ management = false }: { management?: boolean }) {
+  return (
+    <section id="home" className={management ? "intro intro-management" : "intro"} aria-labelledby="intro-title">
+      <div className="intro-photo">
+        <Image src={management ? "/images/about-hallway.webp" : "/images/hero-entrance.webp"}
+          alt="" fill priority fetchPriority="high" sizes="(min-width: 960px) 68vw, 100vw" />
       </div>
-    </div>
-  </section>;
+      <div className="section-shell intro-inner">
+        <p className="intro-location">Für Hausverwaltungen <span>Wien · Niederösterreich · Burgenland</span></p>
+        <h1 className="font-display" id="intro-title">
+          {management ? <>Eine Liegenschaft. <span className="gold-text">Ein Pilotprojekt.</span></>
+            : <>Hausbetreuung, die Sie <span className="gold-text">nicht verwalten müssen.</span></>}
+        </h1>
+        <p className="intro-description">{management
+          ? "Gibt es immer wieder Beschwerden zum selben Objekt? Erproben Sie unsere Betreuung für rund 45 Tage und entscheiden Sie danach, wie es weitergeht."
+          : "Hausbetreuung, Entrümpelung, Gartenpflege und Winterdienst. Ein fester Ansprechpartner für Ihre Liegenschaft."}</p>
+        <div className="intro-actions">
+          {management ? <PilotLink /> : <a className="cta-gold" href="#angebot">Angebot anfordern <ArrowRight aria-hidden="true" size={18}/></a>}
+          <a className="text-link" href={management ? "#pilot" : "#leistungen"}>
+            {management ? "So läuft der Pilot ab" : "Leistungen ansehen"} <ArrowDown aria-hidden="true" size={16}/>
+          </a>
+        </div>
+        {!management && <div className="credentials" id="ueber-uns">
+          <span><strong>15+</strong> Jahre Branchenerfahrung</span>
+          <span><strong>30+</strong> betreute Objekte</span>
+        </div>}
+      </div>
+    </section>
+  );
 }
 
-export function ProblemSection() {
-  const flow = ["Beschwerde", "Weiterleitung", "Rückfrage", "Nachtelefonieren", "Kontrolle", "erneute Beschwerde"];
-  return <section className="section-pad border-y border-white/6 bg-[#0e0e0e]" aria-labelledby="problem-title"><div className="section-shell">
-    <div className="max-w-3xl"><div className="eyebrow">Der eigentliche Aufwand</div><h2 id="problem-title" className="font-display mt-4 text-4xl font-semibold leading-tight md:text-6xl">Eine Reinigung sollte keine zusätzliche Verwaltungsaufgabe sein.</h2><p className="mt-6 text-base leading-7 text-white/65 md:text-lg">Wenn ein Dienstleister laufend koordiniert werden muss, entsteht neben den Objektkosten ein zweiter Preis: die Zeit Ihrer Verwaltung.</p></div>
-    <ol className="mt-10 grid gap-3 md:grid-cols-3 xl:grid-cols-6">{flow.map((item,i)=><li key={item} className="relative rounded-2xl border border-white/8 bg-white/[.025] p-4"><span className="text-xs font-bold text-[#D4AF37]">0{i+1}</span><p className="mt-2 font-semibold">{item}</p>{i<flow.length-1&&<ArrowRight className="absolute -right-3 top-1/2 z-10 hidden text-[#D4AF37] xl:block" size={18} aria-hidden="true"/>}</li>)}</ol>
-    <div className="mt-10 rounded-2xl border border-[#D4AF37]/25 bg-[#D4AF37]/[.055] p-6 md:p-8"><p className="font-display text-2xl font-semibold md:text-3xl">Weniger operative Schleifen für Ihre Verwaltung.</p><p className="mt-3 max-w-3xl text-white/65">Klare Zuständigkeiten und geregelte Abläufe sollen verhindern, dass Beschwerden immer wieder neue Rückfragen, Kontrollen und Nachtelefonate auslösen.</p></div>
-  </div></section>;
+const steps = [
+  [MapPin, "Besichtigung", "Wir besichtigen Ihre Liegenschaft und klären mit Ihnen, welche Arbeiten anstehen."],
+  [FileText, "Angebot", "Sie erhalten ein Angebot mit Leistungen und Intervallen. Wir benennen Ihren festen Ansprechpartner."],
+  [ClipboardCheck, "Betreuung und Kontrolle", "Wir prüfen die Arbeit und kümmern uns um berechtigte Reklamationen bis zur Erledigung."],
+] as const;
+
+export function WorkProcess() {
+  return (
+    <section id="ablauf" className="section-pad workflow" aria-labelledby="ablauf-title">
+      <div className="section-shell">
+        <div className="eyebrow" id="system">Zusammenarbeit</div>
+        <h2 className="section-title" id="ablauf-title">So betreuen wir Ihr Objekt.</h2>
+        <ol className="work-steps">
+          {steps.map(([Icon, title, body], i) => <li key={title}>
+            <div className="step-head"><Icon aria-hidden="true" size={25} strokeWidth={1.5}/><span>0{i+1}</span></div>
+            <h3>{title}</h3>
+            <p>{body}</p>
+          </li>)}
+        </ol>
+      </div>
+    </section>
+  );
 }
 
-export function ServiceSystem() { return <section id="system" className="section-pad grid-bg" aria-labelledby="system-title"><div className="section-shell"><div className="max-w-3xl"><div className="eyebrow">REIN LUX Service System</div><h2 id="system-title" className="font-display mt-4 text-4xl font-semibold md:text-6xl">Von der Leistung bis zur Erledigung.</h2><p className="mt-5 text-white/65">Klare Abläufe für den Normalbetrieb – und besonders für den Moment, in dem etwas nicht nach Plan läuft.</p></div><ol className="mt-10 grid gap-4 md:grid-cols-5">{serviceSystem.map(([n,t,d])=><li key={t} className="rounded-2xl border border-white/8 bg-black/35 p-5"><span className="text-sm font-bold text-[#D4AF37]">{n}</span><h3 className="mt-3 text-lg font-semibold">{t}</h3><p className="mt-2 text-sm leading-6 text-white/58">{d}</p></li>)}</ol><p className="mt-6 text-sm text-white/45">Technologie unterstützt diesen Prozess. Sie ersetzt ihn nicht. Digitale Dokumentation wird nur dort eingesetzt, wo sie operativ sinnvoll und tatsächlich verfügbar ist.</p></div></section> }
+export function PilotSection() {
+  return (
+    <section id="pilot" className="pilot-callout section-pad" aria-labelledby="pilot-title">
+      <div className="section-shell pilot-inner">
+        <div id="hausverwaltungen">
+          <div className="eyebrow">Für Hausverwaltungen</div>
+          <h2 className="section-title" id="pilot-title">Mit einer Liegenschaft starten.</h2>
+          <p>Bei wiederkehrenden Beschwerden können Sie die Betreuung für rund 45 Tage erproben. Wir vereinbaren die Kriterien vorab und werten die Ergebnisse gemeinsam aus.</p>
+          <Link className="text-link" href="/hausverwaltungen#pilot">Pilotprojekt ansehen <ArrowUpRight size={17} aria-hidden="true"/></Link>
+        </div>
+        <div className="pilot-days" aria-hidden="true"><span className="font-display gold-text">45</span> Tage</div>
+      </div>
+    </section>
+  );
+}
 
-export function ProofSection() { return <section className="border-y border-white/6 bg-[#111] py-10"><div className="section-shell grid grid-cols-2 gap-4 md:grid-cols-4">{[["15+","Jahre Branchenerfahrung"],["30+","betreute Objekte"],["1","klarer Ansprechpartner"],["Ziel","weniger Verwaltungsaufwand"]].map(([v,l])=><div key={l} className="p-3 md:p-5"><div className="font-display text-4xl font-semibold text-[#D4AF37] md:text-5xl">{v}</div><p className="mt-2 text-sm text-white/55">{l}</p></div>)}</div></section> }
+const questions = [
+  ["Können wir mit einem einzelnen Objekt beginnen?", "Ja. Sie können mit einer einzelnen Liegenschaft starten. Weitere Objekte besprechen wir bei Bedarf."],
+  ["Können wir Winterdienst oder Gartenpflege einzeln anfragen?", "Ja. Wählen Sie die gewünschte Leistung aus. Ob wir sie für Ihr Objekt übernehmen können, klären wir anhand des Standorts und des Umfangs."],
+  ["Melden Sie Schäden am Gebäude?", "Auf Wunsch melden wir vereinbarte sichtbare Auffälligkeiten, die uns bei der Arbeit begegnen. Eine technische Objektprüfung ist damit nicht verbunden."],
+  ["Welche Dokumentation erhalten wir?", "Im Angebot halten wir fest, welche Leistungsnachweise und Qualitätskontrollen für Ihre Liegenschaft verfügbar und vereinbart sind."],
+] as const;
 
-export function ManagementOffer() { const items=[[ShieldCheck,"Klare Zuständigkeit","Sie wissen, wer für die betreute Liegenschaft verantwortlich ist."],[ClipboardCheck,"Eigenständige Nachbesserung","Berechtigte Beanstandungen sollen nicht von Ihrer Verwaltung einzeln organisiert werden müssen."],[CheckCircle2,"Qualitätskontrolle","Probleme sollen möglichst intern erkannt werden – nicht erst durch die nächste Beschwerde."],[AlertCircle,"Objektbeobachtung","Definierte sichtbare Auffälligkeiten können gemeldet werden, ohne eine technische Objektprüfung zu ersetzen."]] as const; return <section id="hausverwaltungen" className="section-pad" aria-labelledby="hv-title"><div className="section-shell grid gap-10 lg:grid-cols-[.8fr_1.2fr]"><div><div className="eyebrow">Für Hausverwaltungen</div><h2 id="hv-title" className="font-display mt-4 text-4xl font-semibold md:text-6xl">Verantwortung übernehmen, statt Arbeit zurückzugeben.</h2><p className="mt-6 leading-7 text-white/65">Eine Hausverwaltung braucht keinen weiteren Dienstleister, den sie permanent koordinieren muss. Sie braucht einen Partner, der seinen Bereich kennt und Probleme bis zur Lösung verfolgt.</p></div><div className="grid gap-4 sm:grid-cols-2">{items.map(([Icon,t,d])=><article key={t} className="rounded-2xl border border-white/8 bg-white/[.025] p-6"><Icon className="text-[#D4AF37]" aria-hidden="true"/><h3 className="mt-5 text-xl font-semibold">{t}</h3><p className="mt-3 text-sm leading-6 text-white/58">{d}</p></article>)}</div></div></section> }
+export function FAQ() {
+  return (
+    <section id="faq" className="section-pad" aria-labelledby="faq-title">
+      <div className="section-shell faq-grid">
+        <div><div className="eyebrow">FAQ</div><h2 className="section-title" id="faq-title">Häufige Fragen</h2></div>
+        <div>{questions.map(([q,a]) => <details className="faq-item" key={q}>
+          <summary>{q}<ChevronDown size={20} aria-hidden="true"/></summary><p>{a}</p>
+        </details>)}</div>
+      </div>
+    </section>
+  );
+}
 
-export function PilotSection() { const metrics=["Beschwerden","Wiederholungsbeschwerden","Rückfragen / Nachtelefonieren","Reaktionszeit","Nachbesserungen","Qualitätskontrollen"]; return <section id="pilot" className="section-pad border-y border-[#D4AF37]/15 bg-[#12100a]" aria-labelledby="pilot-title"><div className="section-shell grid gap-10 lg:grid-cols-[1.05fr_.95fr]"><div><div className="eyebrow">Problemobjekt-Pilot · rund 45 Tage</div><h2 id="pilot-title" className="font-display mt-4 text-4xl font-semibold leading-tight md:text-6xl">Geben Sie uns nicht Ihr Portfolio. <span className="gold-text">Geben Sie uns Ihr Problemobjekt.</span></h2><p className="mt-6 text-lg leading-8 text-white/68">Wählen Sie eine Liegenschaft, die Ihnen überdurchschnittlich viel Zeit, Rückfragen oder Beschwerden verursacht. Wir betreuen sie für rund 45 Tage unter vorab definierten Rahmenbedingungen.</p><a href="#kontakt" className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#D4AF37] px-7 py-4 font-semibold text-black">Pilot-Liegenschaft besprechen <ArrowRight size={18}/></a></div><div className="rounded-[2rem] border border-[#D4AF37]/25 bg-black/30 p-6 md:p-8"><h3 className="text-xl font-semibold">Vorher / Nachher betrachten wir gemeinsam</h3><ul className="mt-5 grid gap-3">{metrics.map(x=><li key={x} className="flex gap-3 text-sm text-white/70"><CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#D4AF37]" aria-hidden="true"/>{x}</li>)}</ul><div className="mt-7 border-t border-white/10 pt-6"><h3 className="font-semibold">Nach rund 45 Tagen</h3><p className="mt-2 text-sm leading-6 text-white/58">Sie erhalten eine strukturierte Auswertung des Pilotzeitraums. Erst danach entscheiden Sie, ob eine weitere Zusammenarbeit oder die Übernahme zusätzlicher Objekte sinnvoll ist.</p></div></div></div></section> }
-
-export function ServicesB2B() { return <section id="leistungen" className="section-pad" aria-labelledby="leistungen-title"><div className="section-shell"><div className="max-w-3xl"><div className="eyebrow">Leistungen</div><h2 id="leistungen-title" className="font-display mt-4 text-4xl font-semibold md:text-6xl">Was wir für Ihre Liegenschaften übernehmen.</h2></div><div className="mt-10 grid gap-4 md:grid-cols-2">{services.map(([t,d])=><article key={t} className="rounded-2xl border border-white/8 bg-white/[.025] p-6 md:p-7"><h3 className="text-xl font-semibold">{t}</h3><p className="mt-3 leading-7 text-white/58">{d}</p></article>)}</div></div></section> }
-
-export function MeasurementSection() { const kpis=[[MessageSquareWarning,"Beschwerden","Wie viele relevante Beanstandungen entstehen?"],[AlertCircle,"Wiederholungsbeschwerden","Wie oft tritt dasselbe Problem erneut auf?"],[Clock3,"Rückfragen & Nachtelefonieren","Wie häufig muss Ihre Verwaltung operativ eingreifen?"],[FileCheck2,"Reaktionszeit & Nachbesserung","Wie schnell werden Servicefälle bearbeitet und abgeschlossen?"]] as const; return <section className="section-pad grid-bg border-y border-white/6" aria-labelledby="messbar-title"><div className="section-shell"><div className="max-w-3xl"><div className="eyebrow">Auswertung im Pilot</div><h2 id="messbar-title" className="font-display mt-4 text-4xl font-semibold md:text-6xl">Was wir im Pilot konkret erfassen.</h2><p className="mt-5 leading-7 text-white/65">Zu Beginn definieren wir gemeinsam, welche Kriterien für die Liegenschaft relevant sind. Während des Piloten erfassen wir deren Entwicklung, damit die Zusammenarbeit anschließend sachlich bewertet werden kann.</p></div><div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">{kpis.map(([Icon,t,d])=><article key={t} className="rounded-2xl border border-white/8 bg-black/35 p-5"><Icon className="text-[#D4AF37]"/><h3 className="mt-4 font-semibold">{t}</h3><p className="mt-2 text-sm leading-6 text-white/55">{d}</p></article>)}</div></div></section> }
-
-export function PromisesSection() { return <section id="versprechen" className="section-pad" aria-labelledby="promise-title"><div className="section-shell"><div className="max-w-3xl"><div className="eyebrow">Was Sie erwarten können</div><h2 id="promise-title" className="font-display mt-4 text-4xl font-semibold md:text-6xl">Konkrete Arbeitsweise statt allgemeiner Versprechen.</h2></div><div className="mt-10 grid gap-x-8 gap-y-2 md:grid-cols-2">{promises.map(([t,d])=><article key={t} className="border-b border-white/8 py-5"><h3 className="font-semibold">{t}</h3><p className="mt-2 text-sm leading-6 text-white/55">{d}</p></article>)}</div></div></section> }
-
-export function WorkProcess() { const steps=[["01","Erstgespräch","Objekt, aktuelle Situation und tatsächlichen Betreuungsbedarf klären."],["02","Besichtigung","Liegenschaft vor Ort ansehen und relevante Anforderungen erfassen."],["03","Leistungsdefinition","Leistungsumfang, Frequenzen und Zuständigkeiten klar festlegen."],["04","Start der Betreuung","Vereinbarte Leistungen übernehmen und Abläufe etablieren."],["05","Kontrolle & Optimierung","Ausführung prüfen und Abläufe dort anpassen, wo es operativ sinnvoll ist."]] as const; return <section id="ablauf" className="section-pad border-y border-white/6 bg-[#101010]" aria-labelledby="ablauf-title"><div className="section-shell"><div className="eyebrow">Zusammenarbeit</div><h2 id="ablauf-title" className="font-display mt-4 text-4xl font-semibold md:text-6xl">So starten wir mit Ihrer Liegenschaft.</h2><ol className="mt-10 grid gap-4 md:grid-cols-5">{steps.map(([n,t,d])=><li key={n} className="rounded-2xl border border-white/8 p-5"><span className="font-display text-3xl text-[#D4AF37]">{n}</span><h3 className="mt-4 font-semibold">{t}</h3><p className="mt-2 text-sm leading-6 text-white/55">{d}</p></li>)}</ol></div></section> }
-
-export function FAQ() { const qas=[["Müssen wir mehrere Objekte gleichzeitig an REIN LUX vergeben?","Nein. Für eine erste Zusammenarbeit empfehlen wir bewusst, mit einer einzelnen Liegenschaft zu beginnen."],["Für wen ist der Problemobjekt-Pilot gedacht?","Vor allem für Hausverwaltungen mit einer Liegenschaft, die wiederkehrende Beschwerden, erhöhten Kommunikationsaufwand oder Schwierigkeiten mit der bestehenden Betreuung verursacht."],["Was wird während des Piloten gemessen?","Die Messgrößen werden vor Beginn gemeinsam definiert. Je nach Objekt können Beschwerden, Wiederholungsbeschwerden, Rückfragen, Reaktionszeiten, Nachbesserungen und Qualitätskontrollen dazugehören."],["Übernimmt REIN LUX Winterdienst und Gartenpflege?","Ja, abhängig von Objekt, Standort und vereinbartem Leistungsumfang."],["Kontrolliert REIN LUX technische Schäden?","Nein. Unsere Mitarbeiter ersetzen keine technische Objektkontrolle. Definierte sichtbare Auffälligkeiten können während der regulären Tätigkeit jedoch gemeldet werden."],["Gibt es eine Leistungsdokumentation?","Wir bauen Prozesse für strukturierte Leistungs- und Qualitätsdokumentation weiter aus. Welche Dokumentation für eine konkrete Liegenschaft verfügbar und sinnvoll ist, klären wir im Angebot."],["In welchen Regionen arbeiten Sie?","Unser Fokus liegt auf Wien, Niederösterreich und Burgenland."]] as const; return <section id="faq" className="section-pad" aria-labelledby="faq-title"><div className="section-shell max-w-4xl"><div className="eyebrow">FAQ</div><h2 id="faq-title" className="font-display mt-4 text-4xl font-semibold md:text-6xl">Häufige Fragen von Hausverwaltungen.</h2><div className="mt-10 divide-y divide-white/8 border-y border-white/8">{qas.map(([q,a])=><details key={q} className="group py-5"><summary className="cursor-pointer list-none pr-8 font-semibold marker:hidden">{q}</summary><p className="mt-3 max-w-3xl text-sm leading-7 text-white/58">{a}</p></details>)}</div></div></section> }
-
-export function FitSection() { return <section className="section-pad border-y border-white/6 bg-[#101010]" aria-labelledby="fit-title"><div className="section-shell grid gap-5 md:grid-cols-2"><article className="rounded-2xl border border-[#D4AF37]/20 p-7"><div className="eyebrow">Wann es passt</div><h2 id="fit-title" className="font-display mt-4 text-3xl font-semibold">Wenn Betreuung zu viel interne Zeit kostet.</h2><p className="mt-4 leading-7 text-white/60">REIN LUX ist besonders interessant bei wiederkehrenden Reklamationen, zu viel Kommunikation mit dem bestehenden Dienstleister oder unklaren Verantwortlichkeiten.</p></article><article className="rounded-2xl border border-white/8 p-7"><div className="eyebrow">Wann eher nicht</div><h2 className="font-display mt-4 text-3xl font-semibold">Wenn ausschließlich der niedrigste Einheitspreis entscheidet.</h2><p className="mt-4 leading-7 text-white/60">Wenn Betreuung, Kontrolle und interner Kommunikationsaufwand keine Rolle spielen, ist unser Ansatz wahrscheinlich nicht der passende.</p></article></div></section> }
+export function ManagementGuide() {
+  return (
+    <>
+      <section id="pilot" className="section-pad pilot-guide" aria-labelledby="pilot-title">
+        <div className="section-shell guide-grid">
+          <div>
+            <div className="eyebrow">Pilotprojekt · rund 45 Tage</div>
+            <h2 id="pilot-title" className="section-title">Was wir im Pilotprojekt erfassen</h2>
+            <p>Sie wählen ein Objekt, bei dem Ihre Verwaltung häufig eingreifen muss. Gemeinsam legen wir vor dem Start fest, woran Sie die Betreuung beurteilen möchten.</p>
+            <PilotLink />
+          </div>
+          <ol className="guide-list">
+            <li><h3>Vor dem Start</h3><p>Beim Rundgang klären wir die betroffenen Flächen, die bisherigen Beschwerden und die gewünschten Intervalle. Umfang, Preis und Zuständigkeiten vereinbaren wir vorab.</p></li>
+            <li><h3>Während der Betreuung</h3><p>Je nach Vereinbarung erfassen wir wiederholte Beschwerden, Rückfragen, Reaktionszeiten, Nachbesserungen und die Ergebnisse der Qualitätskontrollen.</p></li>
+            <li><h3>Nach rund 45 Tagen</h3><p>Sie erhalten eine Auswertung. Wir besprechen offene Punkte, dann entscheiden Sie über eine Fortsetzung oder weitere Liegenschaften.</p></li>
+          </ol>
+        </div>
+      </section>
+      <section id="servicefaelle" className="section-pad workflow" aria-labelledby="case-title">
+        <div className="section-shell guide-grid">
+          <div><div className="eyebrow">Servicefälle</div><h2 id="case-title" className="section-title">Wer kümmert sich um eine Reklamation?</h2></div>
+          <div><p>Melden Sie das Objekt, den betroffenen Bereich und die Beanstandung direkt Ihrem Ansprechpartner. Wir prüfen den vereinbarten Leistungsumfang, organisieren notwendige Nacharbeiten und geben Ihnen Rückmeldung.</p>
+            <p>Welche Nachweise Sie erhalten und wie wir sichtbare Auffälligkeiten melden, legen wir für jedes Objekt fest. Technische Prüfungen sind davon ausgenommen.</p></div>
+        </div>
+      </section>
+      <section id="umfang" className="section-pad" aria-labelledby="scope-title">
+        <div className="section-shell guide-grid">
+          <div><div className="eyebrow">Leistungsumfang</div><h2 className="section-title" id="scope-title">Wie entsteht Ihr Angebot?</h2></div>
+          <div><p>Größe und Zugänglichkeit der Flächen, die Häufigkeit der Einsätze und saisonale Arbeiten bestimmen den Aufwand. Für die erste Anfrage genügen die gewünschte Leistung und Ihre Kontaktdaten.</p>
+            <Link className="text-link" href="/#leistungen">Leistungen ansehen <ArrowUpRight size={17} aria-hidden="true"/></Link></div>
+        </div>
+      </section>
+    </>
+  );
+}
