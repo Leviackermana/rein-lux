@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 import AnalyticsConsent from "../components/AnalyticsConsent";
-import CookieBanner from "../components/CookieBanner";
 import { OfferSelection } from "../components/OfferSelection";
 import "./globals.css";
 
@@ -74,8 +73,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="de-AT" className={`${display.variable} ${sans.variable}`}>
       <body>
         <OfferSelection preview={process.env.VERCEL_ENV !== "production"}>{children}</OfferSelection>
-        {process.env.VERCEL_ENV !== "preview" && <AnalyticsConsent />}
-        <CookieBanner />
+        {process.env.VERCEL_ENV === "production" && <AnalyticsConsent />}
       </body>
     </html>
   );

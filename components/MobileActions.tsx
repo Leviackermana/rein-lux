@@ -1,26 +1,34 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useOffer } from "./OfferSelection";
 import { FileText, Phone } from "lucide-react";
 
 export default function MobileActions() {
   const offer = useOffer();
+  const [inForm, setInForm] = useState(false);
+  const [inIntro, setInIntro] = useState(true);
+  useEffect(() => {
+    const form = document.getElementById("angebot");
+    const primary = document.querySelector(".intro-actions .cta-gold");
+    if (!form || !primary) return;
+    const obs = new IntersectionObserver(([entry]) => setInForm(entry.isIntersecting), {
+      rootMargin: "-64px 0px -64px",
+    });
+    obs.observe(form);
+    const intro = new IntersectionObserver(([entry]) => setInIntro(entry.isIntersecting), {
+      rootMargin: "-64px 0px 0px",
+    });
+    intro.observe(primary);
+    return () => { obs.disconnect(); intro.disconnect(); };
+  }, []);
   return (
-    <nav aria-label="Schnellaktionen" className="fixed inset-x-0 bottom-0 z-[60] border-t border-white/10 bg-[#090909]/95 p-2.5 pb-[max(.65rem,env(safe-area-inset-bottom))] backdrop-blur-xl md:hidden">
-      <div className="mx-auto grid max-w-lg grid-cols-[.82fr_1.18fr] gap-2">
-        <a
-          href="tel:+436765501395"
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[.04] px-3 text-sm font-semibold"
-        >
-          <Phone size={17} className="text-[#D4AF37]" aria-hidden="true" /> Anrufen
-        </a>
-        <a
-          href="#angebot" onClick={() => offer.prepare()}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#D4AF37] px-3 text-sm font-semibold text-black"
-        >
-          <FileText size={17} aria-hidden="true" /> {offer.services.length ? `Zum Angebot (${offer.services.length})` : "Angebot anfordern"}
-        </a>
-      </div>
+    <nav aria-label="Schnellaktionen" className="quick-actions" data-compact={inForm || inIntro}>
+      <a href="tel:+436765501395"><Phone size={16} aria-hidden="true" />Anrufen</a>
+      <a href="#angebot" className="cta-gold">
+        <FileText size={16} aria-hidden="true" />
+        {offer.services.length ? `Zum Angebot (${offer.services.length})` : "Angebot anfordern"}
+      </a>
     </nav>
   );
 }

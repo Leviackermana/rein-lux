@@ -13,6 +13,10 @@
   background: radial-gradient(ellipse at 74% 44%, #24211a 0%, transparent 54%);
   padding-block: clamp(2.5rem, 6vw, 6.5rem);
 }
+/* Keep deep links below the tour stable before the media mode is known. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 960px) and (min-height: 640px) and (pointer: fine) {
+  .root[data-mode="initial"] { height: calc(365svh - var(--offset)); }
+}
 .root[data-mode="scroll"] { height: calc(365svh - var(--offset)); }
 .root[data-mode="scroll"] .stage {
   position: sticky;
@@ -277,4 +281,20 @@
 }
 @media (scripting: none) {
   .selection, .description:first-child { display: none; }
+}
+
+/* Keep the service names intact when a large font or a tablet narrows the columns. */
+.description h3 { overflow-wrap: anywhere; }
+.option { min-width: 0; }
+@media (min-width: 960px) and (max-width: 1199px) {
+  .description h3 { font-size: 4.7vw; }
+  .options { gap: .8rem; }
+  .option { gap: .45rem; }
+}
+@media (max-width: 767px) {
+  .root[data-mode] { --offset: 4rem; }
+}
+@media (max-width: 365px) {
+  .option { font-size: .865rem; }
+  .description h3 { font-size: 2.19rem; }
 }

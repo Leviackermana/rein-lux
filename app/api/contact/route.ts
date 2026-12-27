@@ -39,6 +39,7 @@ export async function POST(request: Request) {
     const address = oneLine(body.address, 240);
     const frequency = oneLine(body.frequency, 60);
     const services = serviceList(body.services);
+    const pilot = body.pilot === true;
     const honeypot = clean(body.website, 200);
     const startedAt = Number(body.startedAt || 0);
 
@@ -57,7 +58,8 @@ export async function POST(request: Request) {
       "E-Mail: " + email,
       "Telefon: " + (phone || "–"),
       "",
-      "Leistungen: " + (services.join(", ") || "Allgemeine Anfrage"),
+      ...(pilot ? ["Pilotprojekt: Ja (rund 45 Tage)"] : []),
+      "Leistungen: " + (services.join(", ") || (pilot ? "Im Pilotgespräch klären" : "Allgemeine Anfrage")),
       "Anzahl der Gebäude: " + (buildings || "Offen"),
       "Objektadresse: " + (address || "Offen"),
       "Einsatzhäufigkeit: " + (frequency || "Nach Vereinbarung"),
@@ -95,7 +97,7 @@ export async function POST(request: Request) {
       from,
       to,
       replyTo: email,
-      subject: `Neue Website-Anfrage von ${name}`,
+      subject: `${pilot ? "Pilotprojekt" : "Neue Website-Anfrage"} von ${name}`,
       text,
     });
 

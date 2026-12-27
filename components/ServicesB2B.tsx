@@ -100,6 +100,13 @@ export default function ServicesB2B() {
       const time = Math.min(target, video.duration - 0.05);
       if (Math.abs(video.currentTime - time) > 0.025) video.currentTime = time;
     }
+    // Keep the initial page and a direct jump to the quote free of MP4 requests.
+    const loadTour = () => {
+      if (!video.hasAttribute("src")) {
+        video.preload = "auto";
+        video.src = "/leistungen/rundgang.mp4";
+      }
+    };
     const draw = () => {
       raf = 0;
       if (preview && Math.abs(preview.y - window.scrollY) > 2) {
@@ -107,6 +114,9 @@ export default function ServicesB2B() {
         animation?.cancel();
       }
       const rect = root.getBoundingClientRect();
+      if (window.scrollY > 0 && rect.top < offset() + 120 && rect.bottom > offset() + 120) {
+        loadTour();
+      }
       const travel = Math.max(1, rect.height - pin.offsetHeight);
       target = duration * clamp((offset() - rect.top) / travel);
       let active = 0;
@@ -147,7 +157,8 @@ export default function ServicesB2B() {
       const distance = root.offsetHeight - pin.offsetHeight;
       const top = window.scrollY + root.getBoundingClientRect().top - offset();
       window.scrollTo({ top: top + distance * (item?.stop ?? 0) / duration, behavior: "instant" });
-      if (item && video.readyState >= 1) {
+      if (item) {
+        loadTour();
         const run = { y: window.scrollY, stop: item.stop };
         preview = run;
         video.currentTime = item.from;
@@ -160,7 +171,6 @@ export default function ServicesB2B() {
     };
     const observe = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
-        if (!video.hasAttribute("src")) video.src = "/leistungen/rundgang.mp4";
         window.addEventListener("scroll", schedule, { passive: true });
         window.addEventListener("resize", schedule);
         schedule();
@@ -256,9 +266,8 @@ export default function ServicesB2B() {
               {map && offer.services.length > 0 && <span>{offer.services.length} {offer.services.length === 1 ? "Leistung ausgewählt" : "Leistungen ausgewählt"}</span>}
             </div>
             <div className={styles.links}>
-              <a className={styles.enquire} href="#angebot"
-                onClick={() => offer.prepare(map ? null : service.name)}>
-                Individuelles Angebot anfordern{offer.services.length > 0 && " (" + offer.services.length + ")"}
+              <a className={styles.enquire} href="#angebot">
+                Angebot anfordern{offer.services.length > 0 && " (" + offer.services.length + ")"}
               </a>
               {scroll && <a className={styles.skip} href="#nach-leistungen">Überspringen <ArrowDown size={14} /></a>}
             </div>
@@ -267,7 +276,7 @@ export default function ServicesB2B() {
             <Image className={styles.still} src={"/leistungen/" + poster + ".webp"}
               alt="" width={960} height={768} unoptimized loading="lazy" />
             {scroll && (
-              <video ref={film} muted playsInline aria-hidden="true" preload="auto" className={styles.video}
+              <video ref={film} muted playsInline aria-hidden="true" preload="none" className={styles.video}
                 onLoadedData={event => event.currentTarget.dataset.ready = "true"}
                 onError={() => setUnavailable(true)} />
             )}

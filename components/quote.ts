@@ -32,7 +32,7 @@ export function validateQuote(input: Record<string, unknown>): FieldErrors {
   if (name.length < 2) errors.name = "Bitte geben Sie Ihren Namen ein.";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Bitte geben Sie eine gültige E-Mail-Adresse ein.";
   if (phone && !/^[+()\d\s/-]{6,30}$/.test(phone)) errors.phone = "Bitte prüfen Sie die Telefonnummer.";
-  if (!services.length && message.length < 10) errors.message = "Wählen Sie eine Leistung oder beschreiben Sie Ihre Anfrage mit mindestens 10 Zeichen.";
+  if (!services.length && input.pilot !== true && message.length < 10) errors.message = "Wählen Sie eine Leistung oder beschreiben Sie Ihre Anfrage mit mindestens 10 Zeichen.";
   if (input.privacy !== true && input.privacy !== "on" && input.privacy !== "true") errors.privacy = "Bitte bestätigen Sie die Datenschutzhinweise.";
   return errors;
 }
