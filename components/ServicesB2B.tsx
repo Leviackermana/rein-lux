@@ -14,15 +14,15 @@ const services = [
     text: "Wir reinigen Eingänge, Stiegenhäuser und Gemeinschaftsflächen nach dem vereinbarten Plan und kontrollieren das Ergebnis.",
   },
   {
-    name: "Entrümpelung", key: "entruempelung", icon: PackageOpen, start: 4.92, from: 4.74, stop: 7.52, spot: [51.4, 70.7], area: "Keller",
+    name: "Entrümpelung", key: "entruempelung", icon: PackageOpen, start: 4.92, from: 4.32, stop: 7.52, spot: [51.4, 70.7], area: "Keller",
     text: "Sie legen fest, was entfernt werden soll. Wir räumen Keller und Gemeinschaftsflächen, damit sie wieder nutzbar sind.",
   },
   {
-    name: "Gartenpflege", key: "gartenpflege", icon: Leaf, start: 9.75, from: 10.02, stop: 15.26, spot: [68.8, 70.3], area: "Garten",
+    name: "Gartenpflege", key: "gartenpflege", icon: Leaf, start: 9.75, from: 8.56, stop: 15.26, spot: [68.8, 70.3], area: "Garten",
     text: "Wir mähen den Rasen, sammeln im Herbst das Laub und pflegen die Grünflächen rund um Ihre Liegenschaft.",
   },
   {
-    name: "Winterdienst", key: "winterdienst", icon: Snowflake, start: 16.48, from: 17.66, stop: 19.84, spot: [34, 81.7], area: "Garagenzufahrt",
+    name: "Winterdienst", key: "winterdienst", icon: Snowflake, start: 16.48, from: 16, stop: 19.84, spot: [34, 81.7], area: "Garagenzufahrt",
     text: "Bei Schnee und Glätte räumen und streuen wir die vereinbarten Wege, Eingänge und Garagenzufahrten.",
   },
 ] as const;
@@ -30,6 +30,12 @@ const services = [
 const duration = 23;
 type Mode = "initial" | "scroll" | "clips" | "still";
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
+
+function serviceAt(seconds: number) {
+  let index = 0;
+  while (services[index + 1]?.start <= seconds) index++;
+  return index;
+}
 
 export default function ServicesB2B() {
   const offer = useOffer();
@@ -119,8 +125,7 @@ export default function ServicesB2B() {
       }
       const travel = Math.max(1, rect.height - pin.offsetHeight);
       target = duration * clamp((offset() - rect.top) / travel);
-      let active = 0;
-      while (services[active + 1]?.start <= target) active++;
+      const active = serviceAt(target);
       const wideShot = target <= 0.21 || target >= 22.26;
       if (last !== active || lastOverview !== wideShot) {
         setOverview(wideShot);
@@ -141,8 +146,11 @@ export default function ServicesB2B() {
       stopPlayback();
       animation?.cancel();
       const item = index === null ? null : services[index];
+      // Continue through the shared action when the next service is selected.
+      const continueTour = index !== null && index > 0 && !video.seeking && video.readyState >= 2
+        && video.currentTime >= services[index - 1].stop - 0.08 && video.currentTime < services[index].start;
       const canvas = zoom.current;
-      if (canvas && video.readyState >= 2 && !video.seeking) {
+      if (!continueTour && canvas && video.readyState >= 2 && !video.seeking) {
         // Keep the actual outgoing frame until the decoder has the selected scene.
         const ctx = canvas.getContext("2d");
         ctx?.drawImage(video, 0, 0, canvas.width, canvas.height);
@@ -161,7 +169,7 @@ export default function ServicesB2B() {
         loadTour();
         const run = { y: window.scrollY, stop: item.stop };
         preview = run;
-        video.currentTime = item.from;
+        if (!continueTour) video.currentTime = item.from;
         video.play().catch(() => {
           if (preview === run) { stopPlayback(); seek(); }
         });
@@ -206,15 +214,14 @@ export default function ServicesB2B() {
     return () => observer.disconnect();
   }, [mode]);
 
-  function playClip(index: number) {
+  function playClip(index: number, select = false) {
     const video = clip.current;
     if (!video || mode !== "clips") return;
-    const src = "/leistungen/" + services[index].key + ".mp4";
-    if (video.getAttribute("src") !== src) {
-      setClipVisible(false);
-      video.src = src;
-    } else if (video.ended) {
-      video.currentTime = 0;
+    // One timeline with chapter seeks. Only a user gesture starts the mobile download.
+    const firstPlay = !video.hasAttribute("src");
+    if (firstPlay) video.src = "/leistungen/rundgang-mobil.mp4";
+    if (firstPlay || select || video.ended) {
+      video.currentTime = services[index].start;
     }
     video.play().catch((error: DOMException) => {
       if (error.name !== "AbortError") setClipVisible(false);
@@ -229,7 +236,7 @@ export default function ServicesB2B() {
       return;
     }
     setCurrent(index);
-    playClip(index);
+    playClip(index, true);
   }
 
   const service = services[current];
@@ -244,7 +251,7 @@ export default function ServicesB2B() {
         <div className={styles.layout}>
           <div className={styles.copy}>
             <h2 className={styles.kicker} id="leistungen-title">Unsere Leistungen</h2>
-            <div className={styles.detail} aria-live={scroll ? "off" : "polite"} aria-atomic="true">
+            <div className={styles.detail} aria-live={scroll || playing ? "off" : "polite"} aria-atomic="true">
               <div className={styles.description} aria-hidden={!map}>
                 <h3 className="font-display">Rund ums Haus</h3>
                 <p>Vom Hauseingang bis zur Garagenzufahrt. Wählen Sie einen goldenen Punkt am Gebäude oder scrollen Sie durch die vier Jahreszeiten.</p>
@@ -299,7 +306,11 @@ export default function ServicesB2B() {
             {mode === "clips" && <>
               <video ref={clip} muted playsInline aria-hidden="true" preload="none" className={styles.video}
                 data-ready={clipVisible} onPlaying={() => {setPlaying(true); setClipVisible(true);}}
-                onPause={() => setPlaying(false)} onEnded={() => {setPlaying(false); setClipVisible(false);}}
+                onTimeUpdate={({ currentTarget: video }) => {
+                  if (!video.ended && !video.seeking) setCurrent(serviceAt(video.currentTime));
+                }}
+                onPause={() => setPlaying(false)}
+                onEnded={() => { setPlaying(false); setClipVisible(false); setCurrent(0); }}
                 onError={() => setUnavailable(true)} />
               <button type="button" className={styles.play}
                 aria-label={playing ? "Animation anhalten" : "Animation abspielen"}
