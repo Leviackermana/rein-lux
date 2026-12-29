@@ -6,30 +6,38 @@ import { Building2, Leaf, Mouse, PackageOpen, Pause, Play, Snowflake, ZoomOut, C
 import { useOffer } from "./OfferSelection";
 import styles from "./ServicesB2B.module.css";
 
-// The two overview shots share the same camera. Coordinates are percentages
-// of the uncropped frame. Timings refer to the 25 fps master film.
+// Both encodes keep all 553 frames of the supplied tour. Cue points are
+// zero-based frame numbers. The two wide shots use the same pin positions.
+const fps = 24;
+const atFrame = (frame: number) => frame / fps;
+const duration = atFrame(552);
 const services = [
   {
-    name: "Hausbetreuung", key: "hausbetreuung", icon: Building2, start: 0, from: 0, stop: 3.56, spot: [42.2, 68.4], area: "Eingang",
+    name: "Hausbetreuung", key: "hausbetreuung", icon: Building2, start: 0, from: 0, stop: atFrame(85), spot: [42.2, 68.4], area: "Eingang",
     text: "Wir reinigen Eingänge, Stiegenhäuser und Gemeinschaftsflächen nach dem vereinbarten Plan und kontrollieren das Ergebnis.",
   },
   {
-    name: "Entrümpelung", key: "entruempelung", icon: PackageOpen, start: 4.92, from: 4.74, stop: 7.52, spot: [51.4, 70.7], area: "Keller",
+    name: "Entrümpelung", key: "entruempelung", icon: PackageOpen, start: atFrame(118), from: atFrame(105), stop: atFrame(194), spot: [51.4, 70.7], area: "Keller",
     text: "Sie legen fest, was entfernt werden soll. Wir räumen Keller und Gemeinschaftsflächen, damit sie wieder nutzbar sind.",
   },
   {
-    name: "Gartenpflege", key: "gartenpflege", icon: Leaf, start: 9.75, from: 10.02, stop: 15.26, spot: [68.8, 70.3], area: "Garten",
+    name: "Gartenpflege", key: "gartenpflege", icon: Leaf, start: atFrame(228), from: atFrame(213), stop: atFrame(366), spot: [68.8, 70.3], area: "Garten",
     text: "Wir mähen den Rasen, sammeln im Herbst das Laub und pflegen die Grünflächen rund um Ihre Liegenschaft.",
   },
   {
-    name: "Winterdienst", key: "winterdienst", icon: Snowflake, start: 16.48, from: 17.66, stop: 19.84, spot: [34, 81.7], area: "Garagenzufahrt",
+    name: "Winterdienst", key: "winterdienst", icon: Snowflake, start: atFrame(407), from: atFrame(395), stop: atFrame(468), spot: [34, 81.7], area: "Garagenzufahrt",
     text: "Bei Schnee und Glätte räumen und streuen wir die vereinbarten Wege, Eingänge und Garagenzufahrten.",
   },
 ] as const;
 
-const duration = 23;
 type Mode = "initial" | "scroll" | "clips" | "still";
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
+
+function serviceAt(seconds: number) {
+  let index = 0;
+  while (services[index + 1]?.start <= seconds) index++;
+  return index;
+}
 
 export default function ServicesB2B() {
   const offer = useOffer();
@@ -97,8 +105,8 @@ export default function ServicesB2B() {
     const offset = () => parseFloat(getComputedStyle(pin).top) || 0;
     function seek() {
       if (preview || !video || video.readyState < 1 || video.seeking) return;
-      const time = Math.min(target, video.duration - 0.05);
-      if (Math.abs(video.currentTime - time) > 0.025) video.currentTime = time;
+      const time = Math.min(target, video.duration - 1 / fps);
+      if (Math.abs(video.currentTime - time) > 0.5 / fps) video.currentTime = time;
     }
     // Keep the initial page and a direct jump to the quote free of MP4 requests.
     const loadTour = () => {
@@ -119,9 +127,8 @@ export default function ServicesB2B() {
       }
       const travel = Math.max(1, rect.height - pin.offsetHeight);
       target = duration * clamp((offset() - rect.top) / travel);
-      let active = 0;
-      while (services[active + 1]?.start <= target) active++;
-      const wideShot = target <= 0.21 || target >= 22.26;
+      const active = serviceAt(target);
+      const wideShot = target <= atFrame(5) || target >= atFrame(534);
       if (last !== active || lastOverview !== wideShot) {
         setOverview(wideShot);
         setHighlight(null);
@@ -141,8 +148,11 @@ export default function ServicesB2B() {
       stopPlayback();
       animation?.cancel();
       const item = index === null ? null : services[index];
+      // Continue through the shared action when the next service is selected.
+      const continueTour = index !== null && index > 0 && !video.seeking && video.readyState >= 2
+        && video.currentTime >= services[index - 1].stop - 0.08 && video.currentTime < services[index].start;
       const canvas = zoom.current;
-      if (canvas && video.readyState >= 2 && !video.seeking) {
+      if (!continueTour && canvas && video.readyState >= 2 && !video.seeking) {
         // Keep the actual outgoing frame until the decoder has the selected scene.
         const ctx = canvas.getContext("2d");
         ctx?.drawImage(video, 0, 0, canvas.width, canvas.height);
@@ -161,7 +171,7 @@ export default function ServicesB2B() {
         loadTour();
         const run = { y: window.scrollY, stop: item.stop };
         preview = run;
-        video.currentTime = item.from;
+        if (!continueTour) video.currentTime = item.from;
         video.play().catch(() => {
           if (preview === run) { stopPlayback(); seek(); }
         });
@@ -206,15 +216,14 @@ export default function ServicesB2B() {
     return () => observer.disconnect();
   }, [mode]);
 
-  function playClip(index: number) {
+  function playClip(index: number, select = false) {
     const video = clip.current;
     if (!video || mode !== "clips") return;
-    const src = "/leistungen/" + services[index].key + ".mp4";
-    if (video.getAttribute("src") !== src) {
-      setClipVisible(false);
-      video.src = src;
-    } else if (video.ended) {
-      video.currentTime = 0;
+    // One timeline with chapter seeks. Only a user gesture starts the mobile download.
+    const firstPlay = !video.hasAttribute("src");
+    if (firstPlay) video.src = "/leistungen/rundgang-mobil.mp4";
+    if (firstPlay || select || video.ended) {
+      video.currentTime = services[index].start;
     }
     video.play().catch((error: DOMException) => {
       if (error.name !== "AbortError") setClipVisible(false);
@@ -229,7 +238,7 @@ export default function ServicesB2B() {
       return;
     }
     setCurrent(index);
-    playClip(index);
+    playClip(index, true);
   }
 
   const service = services[current];
@@ -244,7 +253,7 @@ export default function ServicesB2B() {
         <div className={styles.layout}>
           <div className={styles.copy}>
             <h2 className={styles.kicker} id="leistungen-title">Unsere Leistungen</h2>
-            <div className={styles.detail} aria-live={scroll ? "off" : "polite"} aria-atomic="true">
+            <div className={styles.detail} aria-live={scroll || playing ? "off" : "polite"} aria-atomic="true">
               <div className={styles.description} aria-hidden={!map}>
                 <h3 className="font-display">Rund ums Haus</h3>
                 <p>Vom Hauseingang bis zur Garagenzufahrt. Wählen Sie einen goldenen Punkt am Gebäude oder scrollen Sie durch die vier Jahreszeiten.</p>
@@ -274,13 +283,13 @@ export default function ServicesB2B() {
           </div>
           <div className={styles.media}>
             <Image className={styles.still} src={"/leistungen/" + poster + ".webp"}
-              alt="" width={1600} height={1280} unoptimized loading="lazy" />
+              alt="" width={1610} height={1288} unoptimized loading="lazy" />
             {scroll && (
               <video ref={film} muted playsInline aria-hidden="true" preload="none" className={styles.video}
                 onLoadedData={event => event.currentTarget.dataset.ready = "true"}
                 onError={() => setUnavailable(true)} />
             )}
-            {scroll && <canvas className={styles.zoom} ref={zoom} width="1600" height="1280" aria-hidden="true" />}
+            {scroll && <canvas className={styles.zoom} ref={zoom} width="1610" height="1288" aria-hidden="true" />}
             {map && <div className={styles.places} aria-label="Bereiche am Gebäude" role="group">
               {services.map(({area, name, spot, icon: Icon}, i) =>
                 <button key={area} type="button" aria-label={area + " – " + name} className={styles.spot}
@@ -299,7 +308,11 @@ export default function ServicesB2B() {
             {mode === "clips" && <>
               <video ref={clip} muted playsInline aria-hidden="true" preload="none" className={styles.video}
                 data-ready={clipVisible} onPlaying={() => {setPlaying(true); setClipVisible(true);}}
-                onPause={() => setPlaying(false)} onEnded={() => {setPlaying(false); setClipVisible(false);}}
+                onTimeUpdate={({ currentTarget: video }) => {
+                  if (!video.ended && !video.seeking) setCurrent(serviceAt(video.currentTime));
+                }}
+                onPause={() => setPlaying(false)}
+                onEnded={() => { setPlaying(false); setClipVisible(false); setCurrent(0); }}
                 onError={() => setUnavailable(true)} />
               <button type="button" className={styles.play}
                 aria-label={playing ? "Animation anhalten" : "Animation abspielen"}
